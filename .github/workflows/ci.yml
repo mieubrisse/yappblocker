@@ -23,6 +23,6 @@ jobs:
             src/go.sum
             tools/*.sum
 
-      # The same command the pre-commit hook and the docs run; every check tool is pinned in tools/.
+      # The same command the pre-push hook and the docs run; every check tool is pinned in tools/.
       - name: Run checks
         run: go -C tools run ./check

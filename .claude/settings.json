@@ -21,7 +21,8 @@
             "Read(./secrets/**)",
             "Bash(rm -rf:*)",
             "Bash(sudo:*)",
-            "Bash(git commit --no-verify:*)"
+            "Bash(git commit --no-verify:*)",
+            "Bash(git push --no-verify:*)"
         ]
     },
     "sandbox": {
@@ -31,5 +32,17 @@
         "network": {
             "allowedHosts": ["vuln.go.dev"]
         }
+    },
+    "hooks": {
+        "SessionStart": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "git -C \"$CLAUDE_PROJECT_DIR\" config core.hooksPath .githooks"
+                    }
+                ]
+            }
+        ]
     }
 }

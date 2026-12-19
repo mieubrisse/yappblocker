@@ -22,6 +22,8 @@ BUILD_DIR := _build
 
 .PHONY: build check clean compile fmt run setup test
 
+# Wires the Git hooks. Every other target depends on it, so the first `make` in a clone, whichever
+# target it runs, leaves the hooks wired. Worktrees share their clone's setting.
 setup:
 	@if git rev-parse --git-dir >/dev/null 2>&1; then \
 		current=$$(git config core.hooksPath 2>/dev/null); \
@@ -32,28 +34,28 @@ setup:
 	fi
 
 # The full check pipeline. For what it needs on the host, see tools/check/main.go.
-check:
+check: setup
 	go -C tools run ./check
 
-compile:
+compile: setup
 	@echo "Building $(BINARY)..."
 	@mkdir -p $(BUILD_DIR)
 	@cd src && go build -ldflags "$(LDFLAGS)" -o ../$(BUILD_DIR)/$(BINARY) .
 	@echo "✓ Build complete: $(BUILD_DIR)/$(BINARY)"
 
-fmt:
+fmt: setup
 	@cd src && gofmt -w .
 	@echo "✓ Formatted"
 
-build: setup check compile
+build: check compile
 
 run: compile
 	@$(BUILD_DIR)/$(BINARY) $(ARGS)
 
-test:
+test: setup
 	@echo "Running tests..."
 	@cd src && go test -race ./...
 	@echo "✓ Tests passed"
 
-clean:
+clean: setup
 	rm -rf $(BUILD_DIR)

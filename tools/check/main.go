@@ -6,7 +6,7 @@
 // everywhere but macOS. It re-executes itself under the Go toolchain pinned in src/go.mod, verifies
 // that compiler, builds each check tool from the version pinned in its own modfile in this
 // directory, and fails if any version it ran with differs from its pin. That is what makes CI, the
-// pre-commit hook and an agent's shell reach the same verdict.
+// pre-push hook and an agent's shell reach the same verdict.
 package main
 
 import (

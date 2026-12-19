@@ -211,7 +211,7 @@ From the repository root:
 go -C tools run ./check
 ```
 
-This is the one check command: CI and the pre-commit hook run exactly this string. It re-runs itself under the Go toolchain pinned by the `toolchain` line in `src/go.mod` (downloading it if needed), builds golangci-lint, govulncheck and deadcode at the versions pinned in `tools/*.mod`, prints every version it ran with and fails if any differs from its pin, then checks module tidiness, formatting, vet, lint, vulnerabilities, dead code, tests with the race detector, and per-package coverage.
+This is the one check command: CI and the pre-push hook run exactly this string. It re-runs itself under the Go toolchain pinned by the `toolchain` line in `src/go.mod` (downloading it if needed), builds golangci-lint, govulncheck and deadcode at the versions pinned in `tools/*.mod`, prints every version it ran with and fails if any differs from its pin, then checks module tidiness, formatting, vet, lint, vulnerabilities, dead code, tests with the race detector, and per-package coverage.
 
 To bump a pin, edit the source of truth: `go -C src mod edit -toolchain=go1.X.Y` for Go, `go -C tools get -tool -modfile=<tool>.mod <package>@<version>` for a check tool.
 
@@ -225,19 +225,21 @@ cd yappblocker
 make build
 ```
 
-`make build` configures Git hooks, runs the full check, and compiles the binary. The output binary is at `_build/yappblocker`.
+`make build` runs the full check and compiles the binary. The output binary is at `_build/yappblocker`.
 
 ### Common tasks
 
 | Command | What it does |
 |---|---|
-| `make build` | Full pipeline: configure hooks, check, compile |
+| `make build` | Full pipeline: check, compile |
 | `make compile` | Build the binary only (skip checks) |
 | `make check` | Alias for `go -C tools run ./check` |
 | `make test` | Run the test suite only |
 | `make run` | Build and run the binary (pass args via `ARGS="..."`) |
 | `make fmt` | Auto-format code |
 | `make clean` | Remove build artifacts |
+
+The first `make` in a clone, whichever target it runs, also points Git at the hooks in `.githooks/`, so `git push` runs the full check first.
 
 ### Running the binary
 
@@ -273,7 +275,7 @@ tools/                  The check pipeline and its pins
   check/                The check runner (`go -C tools run ./check`)
   *.mod, *.sum          One modfile per check tool, pinning its exact version
 _build/                 Compiled binary (gitignored)
-.githooks/              Git hooks (activated by make setup)
+.githooks/              Git hooks (activated by the first `make`)
 ```
 
 Further Tooling
