@@ -7,5 +7,10 @@ set -euo pipefail
 # (e.g., git init in temp directories inherits the parent git context).
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 
-# Run the full check pipeline, the same command CI runs
-go -C tools run ./check
+# Run the full check pipeline, the same command CI runs. A host without Go (the factory box) runs that
+# same command inside the container script.
+if command -v go >/dev/null 2>&1; then
+    go -C tools run ./check
+else
+    bash tools/check-in-container.sh
+fi

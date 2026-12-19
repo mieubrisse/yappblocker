@@ -17,7 +17,7 @@ set -euo pipefail
 script_dirpath="$(cd "$(dirname "${0}")" && pwd)"
 repo_root_dirpath="$(cd "${script_dirpath}/.." && pwd)"
 
-# The one check command, byte-identical to CI's, the pre-commit hook's and the docs'
+# The one check command, byte-identical to CI's, the pre-push hook's and the docs'
 CHECK_COMMAND=(go -C tools run ./check)
 
 # Ceilings, derived from the full check measured on the factory box with no ceilings but these four
